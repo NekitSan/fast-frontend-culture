@@ -186,31 +186,7 @@ _Совет из практики:_ если дизайнер закинул л�
 
 Браузер грузит страницу не строго по очереди сверху вниз, а параллельно. Упрощённо процесс выглядит так:
 
-```mermaid
-gantt
-    title Как браузер грузит и рисует страницу
-    dateFormat SSS
-    axisFormat %L мс
-    todayMarker off
-
-    section HTML и DOM
-    Парсинг HTML часть 1        :active, html1, 000, 300ms
-    Пауза JS                    :crit, pause1, after html1, 200ms
-    Парсинг HTML часть 2        :active, html2, after pause1, 400ms
-
-    section CSS и CSSOM
-    Скачивание и сборка CSSOM   :css, 100, 300ms
-    Render Tree отрисовка       :milestone, rt, 600, 0ms
-
-    section Скрипты JS
-    Обычный script блокирует    :crit, js1, 200, 300ms
-    script defer ждёт DOM       :active, js2, 100, 800ms
-    Запуск                      :js2_exec, after html2, 100ms
-
-    section Медиа и шрифты
-    Картинки Preload Scanner    :active, img, 100, 600ms
-    Шрифты после Render Tree    :font, 600, 300ms
-```
+![initial content rendering](./assets/initial-content-rendering.jpg)
 
 1. **Читает HTML и строит DOM:** основной парсер разбирает разметку сверху вниз. Параллельно с ним запускается **Preload Scanner** (сканер предзагрузки): это лёгкий фоновый парсер, который пробегает по HTML вперёд и заранее ставит в очередь на скачивание CSS, JS и картинки, даже если основной поток сейчас занят.
 2. **Собирает стили (CSSOM):** из скачанных CSS-файлов браузер строит **CSSOM** (объектную модель стилей, аналог **DOM** для **CSS**). Пока CSSOM не соберётся, браузер не начнёт рисовать страницу (чтобы пользователь не увидел «голый» HTML без стилей). Когда готовы и DOM, и CSSOM, они объединяются в дерево рендеринга (Render Tree).
@@ -383,25 +359,7 @@ gantt
 Используйте только **WOFF2** (и при необходимости **WOFF** для совсем старых систем). Никогда не подключайте в веб исходные файлы `.ttf` или `.otf`: они не сжаты и весят в 2–3 раза больше.
 **WOFF2:** основной современный формат (поддерживается всеми браузерами). Обеспечивает максимальное сжатие и быструю загрузку.
 
-```mermaid
-gantt
-    title Скорость загрузки шрифта: WOFF2 против TTF
-    dateFormat SSS
-    axisFormat %L мс
-    todayMarker off
-
-    section WOFF2 основной
-    Быстро 40 КБ                 :active, w2, 000, 150ms
-    Отрисовка шрифта             :milestone, m1, after w2, 0ms
-
-    section WOFF запасной
-    Средне 55 КБ                 :w1, 000, 250ms
-    Отрисовка шрифта             :milestone, m2, after w1, 0ms
-
-    section TTF или OTF ошибка
-    Долго без сжатия 130 КБ      :crit, ttf, 000, 600ms
-    Поздняя отрисовка и скачок   :milestone, m3, after ttf, 0ms
-```
+![font loading speed](./assets/font-loading-speed.jpg)
 
 ### 🟢 **2. Локальное подключение через `@font-face`** (базовый стандарт)
 
